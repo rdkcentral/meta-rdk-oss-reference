@@ -1,4 +1,4 @@
-This git repo contains opensource components that are shared between layers.
+This git repo contains opensource components that are shared between layers..
 
 It will provide the extra version of opensource components which are not availabe as part of poky or openembedded.
 
