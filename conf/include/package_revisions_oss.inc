@@ -27,7 +27,7 @@ PACKAGE_EXTRA_ARCHS:append = " ${OSS_LAYER_ARCH}"
 
 TARGET_VENDOR ?= "-rdk"
 
-# PREFERRED VERSION settings
+# PREFERRED VERSION settings cicd test patchset
 PREFERRED_VERSION_bash ?= "3.2.%"
 PREFERRED_VERSION_openssl = "3.0.%"
 PREFERRED_VERSION_openssl-native = "3.0.%"
