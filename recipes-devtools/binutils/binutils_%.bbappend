@@ -7,6 +7,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 SRC_URI += "file://run-ptest"
 
 RDEPENDS:${PN}-ptest += "bash"
+RDEPENDS:${PN} += "libbfd libopcodes"
 
 do_compile_ptest() {
     :
