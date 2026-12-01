@@ -31,7 +31,7 @@ inherit pkgconfig cmake
 EXTRA_OECMAKE:append = " -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 FILES:${PN} += "${libdir}/libdash.so"
 # Workaround to have dev so to ${PN}. Ideally, the recipe should generate the versioned so file for ${PN}
-FILES:${PN}-dev:remove = "${libdir}/lib*.so"
+FILES:${PN}-dev:remove = "${libdir}/lib*${SOLIBSDEV}"
 
 do_install:append() {
 	install -d ${D}${includedir}
