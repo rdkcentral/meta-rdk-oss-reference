@@ -28,7 +28,6 @@ SRC_URI = " \
     file://NM-wpa-service.patch \
     file://readline_NM.patch \
     file://NM_Dispatcher.patch \
-    file://connectivity-check.patch \
     file://org.freedesktop.nm_connectivity.service \
     file://0001-wifi-don-t-recheck-auto-activate-on-disposal.patch \
     file://dnsmasq-logging.conf \
