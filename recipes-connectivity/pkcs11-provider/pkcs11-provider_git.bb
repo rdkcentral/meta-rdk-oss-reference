@@ -14,8 +14,6 @@ SRCREV = "b55b94344af87a058fd84d6e15390760a5585b1d"
 
 SRC_URI = "git://github.com/openssl-projects/pkcs11-provider.git;protocol=https;branch=main"
 
-SRC_URI:append = " file://pkcs11_provider_openssl_3.0.5_support.patch"
-
 S = "${WORKDIR}/git"
 
 DEPENDS = "openssl p11-kit"
