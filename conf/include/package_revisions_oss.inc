@@ -785,9 +785,6 @@ PACKAGE_ARCH:pn-qrencode ?= "${OSS_LAYER_ARCH}"
 PR:pn-rapidjson ?= "r0"
 PACKAGE_ARCH:pn-rapidjson ?= "${OSS_LAYER_ARCH}"
 
-PR:pn-rdkperf-proxy ?= "r0"
-PACKAGE_ARCH:pn-rdkperf-proxy ?= "${OSS_LAYER_ARCH}"
-
 PV:pn-rdm = "1.0.1"
 PR:pn-rdm ?= "r1"
 PACKAGE_ARCH:pn-rdm ?= "${OSS_LAYER_ARCH}"

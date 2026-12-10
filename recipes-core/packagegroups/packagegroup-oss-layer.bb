@@ -318,7 +318,6 @@ RDEPENDS:${PN} += "\
      orc \
      pango \
      procps \
-     rdkperf-proxy \
      readline \
      safec-common-wrapper \
      sed \
