@@ -10,10 +10,8 @@ PACKAGES:remove = " \
     elfutils-locale-ja \
     elfutils-locale-pl \
     elfutils-src \
-    elfutils-binutils \
     elfutils-dbg \
     elfutils-dev \
-    elfutils \
 "
 NOAUTOPACKAGEDEBUG = "1"
 INHIBIT_PACKAGE_DEBUG_SPLIT = "1"

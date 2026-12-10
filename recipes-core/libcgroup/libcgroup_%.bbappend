@@ -9,6 +9,8 @@ SRC_URI:append = " ${@'file://init-3.2.0.patch' if d.getVar('PV') == '3.2.0' els
                  "
 EXTRA_OECONF:append = " --enable-initscript-install"
 
+PACKAGECONFIG:remove = "systemd"
+
 do_install:append () {
         install -d ${D}${sysconfdir}
         install -m 0755 ${UNPACKDIR}/cgconfig.conf ${D}${sysconfdir}/

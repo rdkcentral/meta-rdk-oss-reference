@@ -299,6 +299,9 @@ BBCLASSEXTEND:append = " native nativesdk"
 
 
 # systemd_230.bbappend
+PACKAGES =+ "${PN}-compat-units"
+ALLOW_EMPTY:${PN}-compat-units = "1"
+
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI += " file://0001-Reduced-retry-interval-to-5-secs.patch \
