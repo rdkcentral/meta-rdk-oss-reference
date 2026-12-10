@@ -1,3 +1,6 @@
+# Headers before Linux 5.12 lack mount_setattr.
+PACKAGECONFIG:remove:class-target = "${@'libmount-mountfd-support' if d.getVar('PREFERRED_VERSION_linux-libc-headers') and bb.utils.vercmp_string(d.getVar('PREFERRED_VERSION_linux-libc-headers').rstrip('%'), '5.12') < 0 else ''}"
+
 RRECOMMENDS:${PN}:remove = " \
                            ${PN}-addpart \ 
                            ${PN}-cfdisk \ 

@@ -25,7 +25,6 @@ SRC_URI = " \
 "
 
 SRCREV = "7279fae3d1e4e9e3c3d9a42079184d638a38bd3c"
-S = "${WORKDIR}/git"
 
 PARALLEL_MAKE = ""
 
@@ -98,13 +97,13 @@ do_compile () {
 
 do_install () {
     install -d ${D}/${INIT_D_DIR}
-    install -d ${D}/lib/apparmor
+    install -d ${D}${nonarch_base_libdir}/apparmor
     oe_runmake -C ${B}/libraries/libapparmor DESTDIR="${D}" install
     oe_runmake -C ${B}/binutils DESTDIR="${D}" install
     if ${@bb.utils.contains('PACKAGECONFIG','python','true','false', d)}; then
        oe_runmake -C ${B}/utils DESTDIR="${D}" install
     fi
-    oe_runmake -C ${B}/parser DESTDIR="${D}" install
+    oe_runmake -C ${B}/parser DESTDIR="${D}" SBINDIR="${D}${base_sbindir}" USR_SBINDIR="${D}${sbindir}" APPARMOR_BIN_PREFIX="${D}${nonarch_base_libdir}/apparmor" install
     if ${@bb.utils.contains('PACKAGECONFIG','python','true','false', d)}; then
        oe_runmake -C ${B}/profiles DESTDIR="${D}" install
     fi
@@ -130,14 +129,16 @@ do_install () {
     # sed -i -e 's:/usr/bin/env.*:/usr/bin/python3:' ${D}${bindir}/aa-easyprof
     # chmod 0755 ${D}${bindir}/aa-easyprof
 
-    install ${WORKDIR}/apparmor ${D}/${INIT_D_DIR}/apparmor
-    install ${WORKDIR}/functions ${D}/lib/apparmor
-    sed -i -e 's/getconf _NPROCESSORS_ONLN/nproc/' ${D}/lib/apparmor/functions
-    sed -i -e 's/ls -AU/ls -A/' ${D}/lib/apparmor/functions
+    install ${UNPACKDIR}/apparmor ${D}/${INIT_D_DIR}/apparmor
+    install ${UNPACKDIR}/functions ${D}${nonarch_base_libdir}/apparmor
+    sed -i -e 's/getconf _NPROCESSORS_ONLN/nproc/' ${D}${nonarch_base_libdir}/apparmor/functions
+    sed -i -e 's/ls -AU/ls -A/' ${D}${nonarch_base_libdir}/apparmor/functions
+    sed -i -e 's:/lib/apparmor/:${nonarch_base_libdir}/apparmor/:g' \
+        ${D}/${INIT_D_DIR}/apparmor ${D}${nonarch_base_libdir}/apparmor/profile-load
 
     if ${@bb.utils.contains('DISTRO_FEATURES','systemd','true','false',d)}; then
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${WORKDIR}/apparmor.service ${D}${systemd_system_unitdir}
+        install -m 0644 ${UNPACKDIR}/apparmor.service ${D}${systemd_system_unitdir}
     fi
 }
 
@@ -197,7 +198,7 @@ INITSCRIPT_PACKAGES = "${PN}"
 INITSCRIPT_NAME = "apparmor"
 INITSCRIPT_PARAMS = "start 16 2 3 4 5 . stop 35 0 1 6 ."
 
-inherit syslog-ng-config-gen
+#inherit syslog-ng-config-gen
 SYSLOG-NG_FILTER = "startup_stdout_log"
 SYSLOG-NG_SERVICE_startup_stdout_log = "apparmor.service"
 SYSLOG-NG_DESTINATION_startup_stdout_log = "startup_stdout_log.txt"
@@ -209,7 +210,7 @@ SYSTEMD_AUTO_ENABLE ?= "enable"
 
 PACKAGES += "mod-${PN}"
 
-FILES:${PN} += "/lib/apparmor/  ${systemd_system_unitdir} ${sysconfdir}/apparmor ${PYTHON_SITEPACKAGES_DIR}"
+FILES:${PN} += "${nonarch_base_libdir}/apparmor/  ${systemd_system_unitdir} ${sysconfdir}/apparmor ${PYTHON_SITEPACKAGES_DIR}"
 FILES:mod-${PN} = "${libdir}/apache2/modules/*"
 
 # Add coreutils and findutils only if sysvinit scripts are in use
