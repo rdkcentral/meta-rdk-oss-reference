@@ -63,6 +63,16 @@ PREFERRED_VERSION_nativesdk-libdrm = "2.4.110"
 PREFERRED_VERSION_sed = "4.1.2"
 PREFERRED_VERSION_libmanette ??= "0.2%"
 
+# erofs-utils 1.5 / xz 5.4.4 are opt-in for EROFS MicroLZMA images. This layer's
+# priority outranks oe-core, so keep the oe-core versions unless a machine/distro
+# config pins the newer ones.
+PREFERRED_VERSION_xz ?= "5.2%"
+PREFERRED_VERSION_xz-native ?= "5.2%"
+PREFERRED_VERSION_nativesdk-xz ?= "5.2%"
+PREFERRED_VERSION_erofs-utils ?= "1.4%"
+PREFERRED_VERSION_erofs-utils-native ?= "1.4%"
+PREFERRED_VERSION_nativesdk-erofs-utils ?= "1.4%"
+
 # Workaround to build allarch packags as oss arch
 MULTILIB_VARIANTS:pn-alsa-topology-conf = " multilib "
 MULTILIB_VARIANTS:pn-alsa-ucm-conf = " multilib "
