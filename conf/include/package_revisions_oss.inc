@@ -30,7 +30,7 @@ TARGET_VENDOR ?= "-rdk"
 # PREFERRED VERSION settings
 PREFERRED_VERSION_bash ?= "3.2.%"
 PREFERRED_VERSION_openssl = "3.0.%"
-PREFERRED_VERSION_openssl-native = "3.0.%"
+PREFERRED_VERSION_openssl-native = "3.5.%"
 PREFERRED_VERSION_nativesdk-openssl = "3.0.%"
 PREFERRED_VERSION_civetweb = "1.10+git%"
 PREFERRED_VERSION_dnsmasq = "2.90"
