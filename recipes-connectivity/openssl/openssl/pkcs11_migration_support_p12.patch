@@ -19,7 +19,7 @@ Index: openssl-3.0.5/crypto/evp/p_legacy.c
 +        unsigned char key_id = extract_pkcs11_key_id(key);
 +        if (key_id == 0x2c) {
 +           EC_KEY *loaded_key = NULL;
-+           loaded_key = (EC_KEY *)load_pkcs11_private_key((void *)&key, PKCS11_KEY_TYPE_EC_KEY);
++           loaded_key = (EC_KEY *)load_pkcs11_private_key((void *)&key, PKCS11_KEY_TYPE_EC_KEY)
 +            if (!loaded_key)
 +                return 0;
 +            key = loaded_key;
