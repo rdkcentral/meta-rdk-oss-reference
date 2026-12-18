@@ -36,7 +36,9 @@ do_install:append() {
    fi
    # appsservice expects ERM UDS in /tmp folder
    sed -i "/^Environment=\"XDG_RUNTIME_DIR/ s/run\"$/tmp\"/" ${D}${systemd_unitdir}/system/ermgr.service
-
+   
+   # remove only dsmgr.service from ERM startup ordering for RDKE
+   sed -i -E '/^Before=/ { s/(^Before=|[[:space:]])dsmgr\.service([[:space:]]|$)/\1\2/g; /^Before=[[:space:]]*$/d; }' ${D}${systemd_unitdir}/system/ermgr.service
 }
 
 SYSTEMD_SERVICE:${PN} += "ermgr.service"
