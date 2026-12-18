@@ -1,4 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files_54:"
+
+LICENSE = "GPL-2.0-only"
+
 SRC_URI += "file://v4l2.patch"
 SRC_URI += "file://0001-install-dma-buf.patch"
 SRC_URI:append = " file://0002-av-metrics-headers.patch "
