@@ -1,0 +1,124 @@
+From fdaa4fdbba57c380138e03259501d1c64470f88e Mon Sep 17 00:00:00 2001
+From: Carlos Garcia Campos <cgarcia@igalia.com>
+Date: Tue, 15 Dec 2026 13:24:52 +0100
+Subject: [PATCH] date-utils: do not consider year 9999 as invalid
+
+Remove a test case from date-test checking that and also rewrite the
+invalid timezone test in cookies-test, that was actually failing
+to build the date because of the year. An invalid timezone doesn't
+make the date to be rejected, the value is just ignored and the date is
+created with the UTC timezone.
+---
+ libsoup/soup-date-utils.c |  2 +-
+ tests/cookies-test.c      | 33 ++++++++++++++++++++++++++++-----
+ tests/date-test.c         |  1 -
+ 3 files changed, 29 insertions(+), 7 deletions(-)
+
+diff --git a/libsoup/soup-date-utils.c b/libsoup/soup-date-utils.c
+index 71160e73..3b1e439c 100644
+--- a/libsoup/soup-date-utils.c
++++ b/libsoup/soup-date-utils.c
+@@ -172,7 +172,7 @@ parse_year (int *year, const char **date_string)
+ 	while (*end == ' ' || *end == '-')
+ 		end++;
+ 	*date_string = end;
+-	return *year > 0 && *year < 9999;
++	return *year > 0 && *year <= 9999;
+ }
+ 
+ static inline gboolean
+diff --git a/libsoup/soup-date-utils-private.h b/libsoup/soup-date-utils-private.h
+index 568b11a..0a3b0b6 100644
+--- a/libsoup/soup-date-utils-private.h
++++ b/libsoup/soup-date-utils-private.h
+@@ -25,6 +25,9 @@ G_BEGIN_DECLS
+ 
+ gboolean        soup_date_time_is_past          (GDateTime      *date);
+ 
++/* The latest date GDateTime can represent, 9999-12-31T23:59:59Z, as Unix time. */
++#define SOUP_DATE_TIME_MAX_UNIX G_GINT64_CONSTANT (253402300799)
++
+ G_END_DECLS
+ 
+ 
+diff --git a/tests/cookies-test.c b/tests/cookies-test.c
+index 27cf6d9..6bcca62 100644
+--- a/tests/cookies-test.c
++++ b/tests/cookies-test.c
+@@ -5,6 +5,7 @@
+ 
+ #include "test-utils.h"
+ 
++#include "soup-date-utils-private.h"
+ static SoupServer *server;
+ static GUri *first_party_uri, *third_party_uri;
+ 
+@@ -460,6 +461,16 @@ do_cookies_parsing_max_age_long_overflow (void)
+ 	soup_cookie_free (cookie);
+ }
+ 
++static void
++do_cookies_parsing_max_date (void)
++{
++        SoupCookie *cookie = soup_cookie_parse ("NAME=VALUE; Expires=Fri, 31 Dec 9999 23:59:59 GMT", NULL);
++        g_assert_nonnull (cookie);
++        g_assert_nonnull (soup_cookie_get_expires (cookie));
++        g_assert_cmpuint (g_date_time_to_unix (soup_cookie_get_expires (cookie)), ==, SOUP_DATE_TIME_MAX_UNIX);
++        soup_cookie_free (cookie);
++}
++
+ static void
+ do_cookies_parsing_int32_overflow (void)
+ {
+@@ -473,11 +484,22 @@ do_cookies_parsing_int32_overflow (void)
+ static void
+ do_cookies_parsing_invalid_timezone (void)
+ {
+-	SoupCookie *cookie = soup_cookie_parse ("NAME=VALUE;expires=Mon, 31 Dec 9999 23:59:59 -1000", NULL);
+-	g_test_bug ("https://gitlab.gnome.org/GNOME/libsoup/-/issues/459");
+-	g_assert_nonnull (cookie);
+-	g_assert_null (soup_cookie_get_expires (cookie));
+-	soup_cookie_free (cookie);
++        SoupCookie *cookie1, *cookie2;
++
++        g_test_bug ("https://gitlab.gnome.org/GNOME/libsoup/-/issues/459");
++
++        cookie1 = soup_cookie_parse ("NAME=VALUE;expires=Mon, 31 Dec 1999 23:59:59 -99999", NULL);
++        g_assert_nonnull (cookie1);
++        cookie2 = soup_cookie_parse ("NAME=VALUE;expires=Mon, 31 Dec 1999 23:59:59", NULL);
++        g_assert_nonnull (cookie2);
++
++        g_assert_nonnull (soup_cookie_get_expires (cookie1));
++        g_assert_nonnull (soup_cookie_get_expires (cookie2));
++
++        g_assert_true (g_date_time_equal (soup_cookie_get_expires (cookie1), soup_cookie_get_expires (cookie2)));
++
++        soup_cookie_free (cookie1);
++        soup_cookie_free (cookie2);
+ }
+ 
+ static void
+@@ -738,6 +760,7 @@ main (int argc, char **argv)
+ 	g_test_add_func ("/cookies/parsing/no-path-null-origin", do_cookies_parsing_nopath_nullorigin);
+ 	g_test_add_func ("/cookies/parsing/max-age-int32-overflow", do_cookies_parsing_max_age_int32_overflow);
+ 	g_test_add_func ("/cookies/parsing/max-age-long-overflow", do_cookies_parsing_max_age_long_overflow);
++	g_test_add_func ("/cookies/parsing/max-date", do_cookies_parsing_max_date);
+ 	g_test_add_func ("/cookies/parsing/int32-overflow", do_cookies_parsing_int32_overflow);
+ 	g_test_add_func ("/cookies/parsing/invalid-timezone", do_cookies_parsing_invalid_timezone);
+ 	g_test_add_func ("/cookies/parsing/equal-nullpath", do_cookies_equal_nullpath);
+diff --git a/tests/date-test.c b/tests/date-test.c
+index abf89ddd..32f9c5e8 100644
+--- a/tests/date-test.c
++++ b/tests/date-test.c
+@@ -195,7 +195,6 @@ static const BadDate bad_dates[] = {
+ 	{ "Sat, 00-Nov-2004 08:09:07 GMT", NULL },
+ 	{ "Sat, 32-Nov-2004 08:09:07 GMT", NULL },
+ 	{ "Sat, 06-Nov-0 08:09:07 GMT", NULL },
+-	{ "Sat, 06-Nov-9999 08:09:07 GMT", NULL },
+ 	{ "Sat, 06-Nov-2004 0-1:09:07 GMT", NULL },
+ 	{ "(Sat), Nov  6 -1:09:07 2004", NULL },
+ 	{ "Sat, 06-Nov-2004 24:09:07 GMT", NULL },
+-- 
+GitLab
+
+
