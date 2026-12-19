@@ -19,6 +19,7 @@ SRC_URI += "file://comcast-RDK-56000-Cookie-size-limit-log_3.0.patch"
 SRC_URI += "file://0001-http2-set-error-on-zero-return-from-write.patch"
 SRC_URI += "file://0002-http2-improve-handling-of-io-error-thrown-early-afte.patch"
 SRC_URI += "file://0003-http2-fix-crash-in-on_data_read-after-connection-has.patch"
+SRC_URI += "file://600-do-not-consider-year-9999-as-invalid.patch"
 
 # Graceful GOAWAY fix (RDKEMW-23759), upstream as 6cd90125. That landed in
 # 3.7.1, so the 3.6 branch still needs it carried.
