@@ -1,0 +1,72 @@
+--- a/gst/videoparsers/gsth265parse.c
++++ b/gst/videoparsers/gsth265parse.c
+@@ -199,6 +199,7 @@
+   h265parse->have_vps_in_frame = FALSE;
+   h265parse->have_sps_in_frame = FALSE;
+   h265parse->have_pps_in_frame = FALSE;
++  h265parse->have_timecode = FALSE;
+   gst_adapter_clear (h265parse->frame_out);
+ }
+ 
+@@ -1014,28 +1015,6 @@
+     GST_LOG_OBJECT (h265parse, "collecting NAL in HEVC frame");
+     buf = gst_h265_parse_wrap_nal (h265parse, h265parse->format,
+         nalu->data + nalu->offset, nalu->size);
+-    if ( h265parse->have_timecode )
+-    {
+-       guint fps_n= h265parse->fps_num;
+-       guint fps_d= h265parse->fps_den;
+-       if ( fps_n % fps_d != 0 )
+-       {
+-          fps_n= (fps_n + fps_d/2) / fps_d;
+-          fps_d= 1;
+-       }
+-       gst_buffer_add_video_time_code_meta_full( buf,
+-                                                 fps_n,
+-                                                 fps_d,
+-                                                 NULL, /* latest_daily_jam */
+-                                                 GST_VIDEO_TIME_CODE_FLAGS_NONE, /* flags */
+-                                                 h265parse->hours,
+-                                                 h265parse->minutes,
+-                                                 h265parse->seconds,
+-                                                 h265parse->frames,
+-                                                 0 /* field_count */
+-                                                 );
+-       h265parse->have_timecode= FALSE;
+-    }
+     gst_adapter_push (h265parse->frame_out, buf);
+   }
+ 
+@@ -2404,6 +2383,32 @@
+   buffer = frame->buffer;
+ 
+   gst_h265_parse_update_src_caps (h265parse, NULL);
++
++  if (h265parse->have_timecode) {
++    gint fps_n = h265parse->fps_num;
++    gint fps_d = h265parse->fps_den;
++
++    GST_DEBUG_OBJECT (h265parse, "timecode metadata framerate: %d/%d",
++        fps_n, fps_d);
++
++    if (fps_n > 0 && fps_d > 0) {
++      if (fps_n % fps_d != 0) {
++        fps_n = (fps_n + fps_d / 2) / fps_d;
++        fps_d = 1;
++      }
++      if (fps_n > 0) {
++        gst_buffer_add_video_time_code_meta_full (buffer,
++                                                  fps_n,
++                                                  fps_d,
++                                                  NULL, /* latest_daily_jam */
++                                                  GST_VIDEO_TIME_CODE_FLAGS_NONE, /* flags */
++                                                  h265parse->hours, h265parse->minutes, h265parse->seconds,
++                                                  h265parse->frames, 0 /* field_count */);
++      }
++    }
++
++    h265parse->have_timecode = FALSE;
++  }
+ 
+   if (h265parse->fps_num > 0 && h265parse->fps_den > 0) {
+     GstH265SPS *sps = h265parse->nalparser->last_sps;
