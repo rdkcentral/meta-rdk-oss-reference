@@ -51,6 +51,7 @@ index b24240125..149a75753 100644
 +  if (ss_info->crypto_info) {
 +    GST_LOG_OBJECT (qtdemux, "unreffing existing crypto_info");
 +    g_ptr_array_free (ss_info->crypto_info, TRUE);
++    ss_info->crypto_info = NULL;
 +  }
 +
 +  if (!gst_byte_reader_get_uint8 (br, &version))
