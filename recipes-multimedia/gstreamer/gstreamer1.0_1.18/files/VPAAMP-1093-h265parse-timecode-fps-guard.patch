@@ -37,11 +37,17 @@
      gst_adapter_push (h265parse->frame_out, buf);
    }
  
-@@ -2404,6 +2383,32 @@
-   buffer = frame->buffer;
+@@ -2853,20 +2832,46 @@
+     }
+   }
  
-   gst_h265_parse_update_src_caps (h265parse, NULL);
-+
+   if (frame->out_buffer) {
+     parse_buffer = frame->out_buffer =
+         gst_buffer_make_writable (frame->out_buffer);
+   } else {
+     parse_buffer = frame->buffer = gst_buffer_make_writable (frame->buffer);
+   }
+ 
 +  if (h265parse->have_timecode) {
 +    gint fps_n = h265parse->fps_num;
 +    gint fps_d = h265parse->fps_den;
@@ -55,7 +61,7 @@
 +        fps_d = 1;
 +      }
 +      if (fps_n > 0) {
-+        gst_buffer_add_video_time_code_meta_full (buffer,
++        gst_buffer_add_video_time_code_meta_full (parse_buffer,
 +                                                  fps_n,
 +                                                  fps_d,
 +                                                  NULL, /* latest_daily_jam */
@@ -67,6 +73,14 @@
 +
 +    h265parse->have_timecode = FALSE;
 +  }
++
+   {
+     guint i = 0;
  
-   if (h265parse->fps_num > 0 && h265parse->fps_den > 0) {
-     GstH265SPS *sps = h265parse->nalparser->last_sps;
+     for (i = 0; i < h265parse->time_code.num_clock_ts; i++) {
+       gint field_count = -1;
+       guint n_frames;
+       GstVideoTimeCodeFlags flags = 0;
+ 
+       if (!h265parse->time_code.clock_timestamp_flag[i])
+         break;
