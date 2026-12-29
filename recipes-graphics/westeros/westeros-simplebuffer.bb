@@ -4,7 +4,7 @@ include westeros.inc
 
 SRC_URI = "${WESTEROS_URI}"
 
-S = "${WORKDIR}/git/simplebuffer"
+S = "${UNPACKDIR}/${BP}/simplebuffer"
 
 LICENSE_LOCATION = "${S}/../LICENSE"
 

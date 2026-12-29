@@ -4,7 +4,7 @@ include westeros.inc
 
 SRC_URI = "${WESTEROS_URI}"
 
-S = "${WORKDIR}/git/simpleshell"
+S = "${UNPACKDIR}/${BP}/simpleshell"
 
 DEPENDS = "wayland glib-2.0 wayland-native"
 

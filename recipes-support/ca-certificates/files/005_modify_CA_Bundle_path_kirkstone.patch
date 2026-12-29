@@ -11,19 +11,12 @@ Signed-off-by: Arjun <arjun_daasuramdass@comcast.com>
 
 --- a/sbin/update-ca-certificates	2022-10-31 11:35:36.417666102 +0000
 +++ b/sbin/update-ca-certificates	2022-10-31 11:38:35.772935860 +0000
-@@ -26,6 +26,7 @@
- default=0
- CERTSCONF=$SYSROOT/etc/ca-certificates.conf
- CERTSDIR=$SYSROOT/usr/share/ca-certificates
-+CERTSDIRBUNDLE=$SYSROOT/usr/share/ca-certificates/ca-certificates.crt
- LOCALCERTSDIR=$SYSROOT/usr/local/share/ca-certificates
- CERTBUNDLE=ca-certificates.crt
- ETCCERTSDIR=$SYSROOT/etc/ssl/certs
-@@ -226,9 +227,10 @@
+@@ -201,9 +201,11 @@
  if [ -f "$TEMPBUNDLE" ]
  then
    chmod 0644 "$TEMPBUNDLE"
 -  mv -f "$TEMPBUNDLE" "$CERTBUNDLE"
++  CERTSDIRBUNDLE="$CERTSDIR/$CERTBUNDLE"
 +  mv -f "$TEMPBUNDLE" "$CERTSDIRBUNDLE"
 +  ln -sf "${CERTSDIRBUNDLE##$SYSROOT}" "$CERTBUNDLE"
    # Restore proper SELinux label after moving the file

@@ -1,2 +1,2 @@
-RPROVIDES:${PN} = "virtual/default-font"
+RPROVIDES:${PN} = "virtual-default-font"
 PROVIDES = "virtual/default-font"

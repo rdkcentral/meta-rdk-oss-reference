@@ -8,7 +8,7 @@ SRC_URI = "${ESSOS_URI}"
 
 SRCREV_FORMAT = "essos"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/${BP}"
 
 DEPENDS = "wayland virtual/egl libxkbcommon essosrmgr westeros"
 RDEPENDS:${PN}-dev += "essosrmgr-dev"
