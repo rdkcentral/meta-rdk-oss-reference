@@ -1,3 +1,28 @@
+# Subject: [PATCH] curl: Enable OpenSSL PKCS#11 provider support
+#
+# This patch backports OpenSSL PKCS#11 provider support from
+# upstream curl commit 999cc81.
+#
+# The patch enables curl to load TLS client certificates and
+# private keys through the OpenSSL 3.x provider framework
+# using PKCS#11 URIs (RFC 7512).
+#
+# It introduces the new "PROV" certificate and private key type
+# and uses OpenSSL OSSL_STORE APIs to access PKCS#11 objects.
+#
+# This allows curl to perform TLS/mTLS authentication using
+# hardware-backed private keys without exporting private key
+# material into the filesystem.
+#
+# The patch also updates the curl command-line and libcurl
+# documentation to describe PKCS#11 provider support.
+#
+# Upstream-Status: Backport [https://github.com/curl/curl/commit/999cc81]
+#
+# Upstream Commit: 999cc81
+# Upstream Subject: openssl: add support to use keys and certificates
+#                   from PKCS#11 provider
+#
 diff -Naur a/docs/cmdline-opts/cert.d b/docs/cmdline-opts/cert.d
 --- a/docs/cmdline-opts/cert.d	2026-09-29 15:54:04.869372209 +0000
 +++ b/docs/cmdline-opts/cert.d	2026-09-29 16:02:57.414334082 +0000
