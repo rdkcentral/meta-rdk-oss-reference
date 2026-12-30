@@ -6,11 +6,11 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://COPYING;md5=b53b787444a60266932bd270d1cf2d45"
 
 
-PV = "1.3.0"
+PV = "1.2.0"
 PR = "r0"
 
-# Tag v1.3.0
-SRCREV = "b55b94344af87a058fd84d6e15390760a5585b1d"
+# Tag v1.2.0
+SRCREV = "c7a5c8b62a0ff012b16574f01651254ef7e664ee"
 
 SRC_URI = "git://github.com/openssl-projects/pkcs11-provider.git;protocol=https;branch=main"
 
