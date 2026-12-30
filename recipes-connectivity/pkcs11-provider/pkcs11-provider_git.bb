@@ -9,7 +9,7 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=b53b787444a60266932bd270d1cf2d45"
 PV = "1.2.0"
 PR = "r0"
 # Tag v1.2.0
-SRCREV = "c7a5c8b62a0ff012b16574f01651254ef7e664ee"
+SRCREV = "4b1842317e381fe30ea32e009e25beeb3f2b6fc7"
 
 SRC_URI = "git://github.com/openssl-projects/pkcs11-provider.git;protocol=https;branch=main"
 
