@@ -1,0 +1,35 @@
+--- a/src/trace-btf.c
++++ b/src/trace-btf.c
+@@ -11,6 +11,23 @@
+ #include <linux/btf.h>
+ 
++#ifndef BTF_KIND_FLOAT
++#define BTF_KIND_FLOAT		16
++#define BTF_KIND_DECL_TAG	17
++#define BTF_KIND_TYPE_TAG	18
++#define BTF_KIND_ENUM64		19
++
++struct btf_decl_tag {
++	__s32 component_idx;
++};
++
++struct btf_enum64 {
++	__u32 name_off;
++	__u32 val_lo32;
++	__u32 val_hi32;
++};
++#endif
++
+ #include "event-parse.h"
+ #include "event-utils.h"
+ #include "event-parse-local.h"
+ 
+@@ -40,7 +57,7 @@ static const char *btf_name(struct tep_btf *btf, int off)
+ }
+ 
+ /* List taken from the Linux kernel */
+-static const char * const btf_kind_str[NR_BTF_KINDS] = {
++static const char * const btf_kind_str[BTF_KIND_ENUM64 + 1] = {
+ 	[BTF_KIND_UNKN]		= "UNKNOWN",
+ 	[BTF_KIND_INT]		= "INT",
+ 	[BTF_KIND_PTR]		= "PTR",
