@@ -16,6 +16,7 @@ REQUIRED_DISTRO_FEATURES = "vulkan"
 
 SRC_URI = "git://github.com/vkmark/vkmark.git;protocol=https;nobranch=1 \
            file://0001-meson-find-wayland-scanner-from-native-path.patch \
+           file://0001-vulkan-registry-path-prefix.patch \
 "
 
 SRCREV ?= "36e7d9b2ecf723e876add65534e95f55ec1bc79d"
